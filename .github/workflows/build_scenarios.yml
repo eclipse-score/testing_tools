@@ -20,50 +20,27 @@ on:
 
 jobs:
   scenarios-build:
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@0.19.0
-        with:
-          bazelisk-version: 1.26.0 # newest LTS before 1 Jun 2025
-          bazelisk-cache: true
-          repository-cache: true
-          disk-cache: true
-          cache-version: scenarios-build
-          # Restore on every run, but only write caches from pushes to main.
-          cache-save: ${{ github.event_name == 'push' }}
-
-      - name: Run build
-        run: |
-          bazel build //... --config=x86_64-linux
-
-      - name: Run tests
-        run: |
-          bazel test //... --config=x86_64-linux
+    permissions:
+      contents: read
+      # Allows bazel.yml to prune replaced cache generations once it supports this.
+      actions: write
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      build-targets: //...
+      test-targets: //...
+      bazel-configs: x86_64-linux
+      cache-key: scenarios-build
 
   clang-tidy:
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@0.19.0
-        with:
-          bazelisk-version: 1.26.0
-          bazelisk-cache: true
-          repository-cache: true
-          disk-cache: true
-          cache-version: clang-tidy
-          # Restore on every run, but only write caches from pushes to main.
-          cache-save: ${{ github.event_name == 'push' }}
-
-      - name: Run clang-tidy
-        run: |
-          bazel test --config=clang-tidy //tools/lint:clang_tidy
+    permissions:
+      contents: read
+      # Allows bazel.yml to prune replaced cache generations once it supports this.
+      actions: write
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      test-targets: //tools/lint:clang_tidy
+      bazel-configs: clang-tidy
+      cache-key: clang-tidy
 
   clippy:
     runs-on: ubuntu-24.04
