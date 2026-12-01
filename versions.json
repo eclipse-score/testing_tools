@@ -54,5 +54,9 @@
   {
     "version": "pr-51",
     "url": "https://eclipse-score.github.io/testing_tools/pr-51/"
+  },
+  {
+    "version": "pr-52",
+    "url": "https://eclipse-score.github.io/testing_tools/pr-52/"
   }
 ]
